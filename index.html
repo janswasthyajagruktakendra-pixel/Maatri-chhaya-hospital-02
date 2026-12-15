@@ -289,11 +289,11 @@
             class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg self-start transition-colors no-print"
           >
             <i data-lucide="link" class="w-3.5 h-3.5"></i>
-            <span>Add / Update Pending URLs</span>
+            <span>Edit Profile URLs</span>
           </button>
         </div>
 
-        <div id="profilesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div id="profilesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <!-- Populated by JS -->
         </div>
       </section>
@@ -329,13 +329,13 @@
   <div id="linksModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-6 space-y-5" role="dialog" aria-modal="true" aria-labelledby="linksModalTitle">
       <div class="flex items-center justify-between">
-        <h3 id="linksModalTitle" class="text-base font-bold text-slate-900">Update Pending Profile URLs</h3>
+        <h3 id="linksModalTitle" class="text-base font-bold text-slate-900">Edit Profile URLs</h3>
         <button id="closeLinksModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Close modal">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <p class="text-xs text-slate-500 leading-relaxed">
-        Add your verified Academia.edu and ResearchGate URLs to activate their clickable profile cards on this page.
+        Update your Academia.edu or KRDRO profile links shown on this page.
       </p>
       <form id="linksForm" class="space-y-4">
         <div>
@@ -343,16 +343,16 @@
           <input
             id="academiaInput"
             type="url"
-            placeholder="https://independent.academia.edu/HimanshuRaj"
+            placeholder="https://sppgidms.academia.edu/HIMANSHURaj"
             class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600"
           />
         </div>
         <div>
-          <label for="researchgateInput" class="block text-xs font-semibold text-slate-700 mb-1.5">ResearchGate Profile URL</label>
+          <label for="krdroInput" class="block text-xs font-semibold text-slate-700 mb-1.5">KRDRO Profile URL</label>
           <input
-            id="researchgateInput"
+            id="krdroInput"
             type="url"
-            placeholder="https://www.researchgate.net/profile/Himanshu-Raj"
+            placeholder="https://www.krdro.com/index.php/welcome/view_mem/2298"
             class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600"
           />
         </div>
@@ -433,14 +433,18 @@
       }
     ];
 
-    const STORAGE_KEY = 'himanshu_raj_profile_links_v1';
+    const STORAGE_KEY = 'himanshu_raj_profile_links_v2';
+    const DEFAULT_LINKS = {
+      academia: 'https://sppgidms.academia.edu/HIMANSHURaj',
+      krdro: 'https://www.krdro.com/index.php/welcome/view_mem/2298'
+    };
 
     let state = {
       selectedFocusId: 'clinical',
       selectedRoleFilter: 'all',
       customLinks: {
-        academia: '',
-        researchgate: ''
+        academia: DEFAULT_LINKS.academia,
+        krdro: DEFAULT_LINKS.krdro
       }
     };
 
@@ -450,8 +454,8 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
-            state.customLinks.academia = typeof parsed.academia === 'string' ? parsed.academia : '';
-            state.customLinks.researchgate = typeof parsed.researchgate === 'string' ? parsed.researchgate : '';
+            state.customLinks.academia = typeof parsed.academia === 'string' && parsed.academia ? parsed.academia : DEFAULT_LINKS.academia;
+            state.customLinks.krdro = typeof parsed.krdro === 'string' && parsed.krdro ? parsed.krdro : DEFAULT_LINKS.krdro;
           }
         }
       } catch (e) {
@@ -570,31 +574,22 @@
           note: 'Verified academic researcher identifier'
         },
         {
-          id: 'krdro',
-          name: 'KRDRO Official Directory',
-          subtitle: 'Kshatriya Rajput Doctors Organization',
-          url: 'https://www.krdro.com/index.php/welcome/find_doctor',
-          verified: true,
-          copyValue: 'https://www.krdro.com/index.php/welcome/find_doctor',
-          note: 'Filter: India > Uttar Pradesh > Moradabad'
-        },
-        {
           id: 'academia',
           name: 'Academia.edu',
-          subtitle: state.customLinks.academia ? state.customLinks.academia : 'Profile URL not added yet',
+          subtitle: state.customLinks.academia,
           url: state.customLinks.academia,
           verified: Boolean(state.customLinks.academia),
           copyValue: state.customLinks.academia,
-          note: state.customLinks.academia ? 'Academic publications & papers' : 'Click "Add URL" to link your Academia.edu profile'
+          note: 'Academic profile & publications'
         },
         {
-          id: 'researchgate',
-          name: 'ResearchGate',
-          subtitle: state.customLinks.researchgate ? state.customLinks.researchgate : 'Pending verification',
-          url: state.customLinks.researchgate,
-          verified: Boolean(state.customLinks.researchgate),
-          copyValue: state.customLinks.researchgate,
-          note: state.customLinks.researchgate ? 'Research profile & collaborations' : 'Add your ResearchGate profile URL once verified'
+          id: 'krdro',
+          name: 'KRDRO Official Directory',
+          subtitle: 'Member Profile #2298',
+          url: state.customLinks.krdro,
+          verified: Boolean(state.customLinks.krdro),
+          copyValue: state.customLinks.krdro,
+          note: 'Kshatriya Rajput Doctors Organization (District: Moradabad, UP)'
         }
       ];
     }
@@ -652,10 +647,10 @@
     function openLinksModal() {
       const modal = document.getElementById('linksModal');
       const academiaInput = document.getElementById('academiaInput');
-      const researchgateInput = document.getElementById('researchgateInput');
-      if (!modal || !academiaInput || !researchgateInput) return;
+      const krdroInput = document.getElementById('krdroInput');
+      if (!modal || !academiaInput || !krdroInput) return;
       academiaInput.value = state.customLinks.academia;
-      researchgateInput.value = state.customLinks.researchgate;
+      krdroInput.value = state.customLinks.krdro;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
@@ -668,8 +663,8 @@
     }
 
     function buildGoogleSitesText() {
-      const academiaLine = state.customLinks.academia || '[Insert your Academia.edu Profile URL]';
-      const rgLine = state.customLinks.researchgate || '[Insert your ResearchGate Profile URL once verified]';
+      const academiaLine = state.customLinks.academia || DEFAULT_LINKS.academia;
+      const krdroLine = state.customLinks.krdro || DEFAULT_LINKS.krdro;
       return [
         'MAATRI CHHAYA HOSPITAL — CHAINPUR, DALTONGANJ',
         'HIMANSHU RAJ',
@@ -697,8 +692,7 @@
         'VERIFIED ACADEMIC & DIRECTORY PROFILES',
         '• ORCID iD: https://orcid.org/0009-0009-5295-1872',
         '• Academia.edu: ' + academiaLine,
-        '• ResearchGate: ' + rgLine,
-        '• KRDRO Official Directory: https://www.krdro.com/index.php/welcome/find_doctor (Filter: India > Uttar Pradesh > Moradabad)'
+        '• KRDRO Official Directory: ' + krdroLine
       ].join('\n');
     }
 
@@ -803,9 +797,9 @@
         linksForm.addEventListener('submit', (e) => {
           e.preventDefault();
           const academiaVal = document.getElementById('academiaInput').value.trim();
-          const rgVal = document.getElementById('researchgateInput').value.trim();
-          state.customLinks.academia = academiaVal;
-          state.customLinks.researchgate = rgVal;
+          const krdroVal = document.getElementById('krdroInput').value.trim();
+          state.customLinks.academia = academiaVal || DEFAULT_LINKS.academia;
+          state.customLinks.krdro = krdroVal || DEFAULT_LINKS.krdro;
           saveCustomLinks();
           renderProfiles();
           closeLinksModal();
